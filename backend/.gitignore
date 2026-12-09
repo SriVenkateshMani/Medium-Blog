@@ -1,0 +1,69 @@
+# prod
+dist/
+
+# dev
+.yarn/
+!.yarn/releases
+.vscode/*
+!.vscode/launch.json
+!.vscode/*.code-snippets
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/shelf
+
+# deps
+node_modules/
+.wrangler
+
+# env
+.env
+.env.production
+.dev.vars
+
+# logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# misc
+.DS_Store
+
+/src/generated/prisma
+
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# Cloudflare Workers
+.wrangler/
+
+# Generated Prisma Client
+src/generated/
+
+# AI agent skills and configurations
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+
+# Postman local configuration
+src/.postman/
+
+# Build output
+dist/
+
+# Logs
+*.log
+
+# macOS
+.DS_Storegit restore --staged .
