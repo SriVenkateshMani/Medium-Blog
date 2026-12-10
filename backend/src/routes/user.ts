@@ -1,6 +1,7 @@
 import { Hono } from "hono";
-import { sign, verify } from 'hono/jwt';
+import { sign } from 'hono/jwt';
 import { getPrisma } from "../db";
+import { signupInput, signinInput } from "@srivenkateshmani/medium-common";
 
 export const userRouter = new Hono<{
     Bindings: {
@@ -9,15 +10,25 @@ export const userRouter = new Hono<{
     };
 }>();
 
-userRouter.post('signup', async (c) => {
+
+// Signup Route
+userRouter.post('/signup', async (c) => {
   const prisma = getPrisma(c.env.DATABASE_URL);
-  const body = await c.req.json()
  
   try{
+    const body = await c.req.json()
+    const result = signupInput.safeParse(body);
+
+    if(!result.success){
+      return c.json({
+        message: "Invalid Inputs Zod caught it"
+      }, 400);
+    }
+
     const user = await prisma.user.create({
       data:{
-        email: body.email,
-        password: body.password
+        email: result.data.email,
+        password: result.data.password
     }})
 
     const token = await sign({
@@ -28,26 +39,36 @@ userRouter.post('signup', async (c) => {
         jwt:token
     })
   }catch(e){
-    c.status(411);
-    return c.text('Invalid')
+    console.log("signup failed:", e)
+    return c.text('Internal Server Error', 500)
   }
 })
 
+// SignIN Route
 userRouter.post('/signin', async (c) => {
   const prisma = getPrisma(c.env.DATABASE_URL);
 
   try{
       const body = await c.req.json()
+      const result = signinInput.safeParse(body);
+
+      if(!result.success){
+        return c.json({
+          message: "Login Inputs are Invalid caught by Zod"
+        }, 400)
+      }
+
       const user = await prisma.user.findUnique({
       where:{
-        email: body.email,
-        password: body.password
+        email: result.data.email,
+        password: result.data.password
       }
     })
 
-    if(!body.email || !body.password || !user){
-      c.status(403);
-      return c.json({error: "Wrong Username or Password"})
+    if(!user){
+      return c.json({
+        message: "User not found"
+      }, 401);
     }
 
      const jwt = await sign({
@@ -56,9 +77,9 @@ userRouter.post('/signin', async (c) => {
 
       return c.json({ jwt });
 
-  }catch(e){
-    c.status(411);
-    return c.text('Invalid');
+  }catch (e) {
+    console.error("Signin failed:", e);
+    return c.text("Internal Server Error", 500);
   }
  
 })

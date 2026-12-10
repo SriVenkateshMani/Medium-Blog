@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { sign, verify } from 'hono/jwt';
 import { getPrisma } from "../db";
+import { blogCreation, blogUpdate } from "@srivenkateshmani/medium-common";
 
 export const blogRouter = new Hono<{
     Bindings: {
@@ -12,7 +13,7 @@ export const blogRouter = new Hono<{
     };
 }>();
 
-
+// Middleware for blogs: verifies JWT and passes the user ID down to the routes
 blogRouter.use('/*', async (c, next) => {
     //extract the user ID and pass it down 
     const authHeader = c.req.header('authorization') || "";
@@ -34,18 +35,26 @@ blogRouter.use('/*', async (c, next) => {
     await next()
 })
 
+// Create new post route
 blogRouter.post('/', async (c) => {
-
     try{
         const prisma = getPrisma(c.env.DATABASE_URL);
         const body = await c.req.json();
         const authorId = c.get("userId")
         console.log("Got the body and authorID from the middleware")
 
+        const result = blogCreation.safeParse(body);
+
+        if(!result.success){
+            return c.json({
+                message: "The inputs are not valid caught in zod"
+            }, 400)
+        }
+
         const blog = await prisma.blog.create({
             data:{
-                title: body.title,
-                content: body.content,
+                title: result.data.title,
+                content: result.data.content,
                 authorId: authorId
             }
         })
@@ -68,13 +77,21 @@ blogRouter.put('/', async (c) => {
         const prisma = getPrisma(c.env.DATABASE_URL);
         const body = await c.req.json();
 
+        const result = blogUpdate.safeParse(body);
+
+        if(!result.success){
+            return c.json({
+                message: "The inputs are not valid caught in zod"
+            }, 400)
+        }
+
         const blog = await prisma.blog.update({
             where:{
-                id: body.id
+                id: result.data.id
             },
             data:{
-                title: body.title,
-                content: body.content
+                title: result.data.title,
+                content: result.data.content
             }
         })
         return c.text(`The ${blog.id} has been updated`)
@@ -97,8 +114,8 @@ blogRouter.get('/bulk', async (c) => {
 
 blogRouter.get('/:id', async  (c) => { 
     const prisma = getPrisma(c.env.DATABASE_URL);
-    const id = c.req.param("id");
     try{
+        const id = c.req.param("id");
         if(!id){
             return c.text("Blog ID is required", 400);
         }
