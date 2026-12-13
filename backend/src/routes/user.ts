@@ -13,8 +13,11 @@ export const userRouter = new Hono<{
 
 // Signup Route
 userRouter.post('/signup', async (c) => {
+
+  const dbUrl = new URL(c.env.DATABASE_URL);
+
   const prisma = getPrisma(c.env.DATABASE_URL);
- 
+
   try{
     const body = await c.req.json()
     const result = signupInput.safeParse(body);
@@ -27,10 +30,12 @@ userRouter.post('/signup', async (c) => {
 
     const user = await prisma.user.create({
       data:{
+        name: result.data.name,
         email: result.data.email,
         password: result.data.password
     }})
 
+    console.log("4. After database operation");
     const token = await sign({
         id: user.id
     }, c.env.JWT_SECRET)

@@ -105,7 +105,18 @@ blogRouter.put('/', async (c) => {
 
 blogRouter.get('/bulk', async (c) => {
     const prisma = getPrisma(c.env.DATABASE_URL);
-    const blogs = await prisma.blog.findMany();
+    const blogs = await prisma.blog.findMany({
+        select:{
+            content: true,
+            title: true,
+            id: true,
+            author:{
+                select:{
+                    name: true
+                }
+            }
+        }
+    });
 
     return c.json({
         blogs
@@ -123,6 +134,15 @@ blogRouter.get('/:id', async  (c) => {
             where:{
                 id: id
             },
+            select:{
+                title: true,
+                content: true,
+                author:{
+                    select:{
+                        name:true
+                    }
+                }
+            }
         })
 
         if (!blog) {
