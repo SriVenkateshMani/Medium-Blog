@@ -1,6 +1,7 @@
 import BlogCard from "../components/BlogCard";
 import { Appbar } from "../components/Appbar";
 import { useBlogs } from "../hooks";
+import BlogSkeleton from "../components/BlogSkeleton";
 
 export default function Blogs(){
     const {loading, blogs} = useBlogs();
@@ -8,7 +9,14 @@ export default function Blogs(){
     if(loading){
         return(
             <div>
-                loading... 
+                <Appbar />
+                <div className="flex justify-center">
+                    <div className="max-w-xl">
+                        {Array.from({ length: 5 }, (_, index) => (
+                            <BlogSkeleton key={index} />
+                        ))}
+                    </div>
+                </div>
             </div>
         )
     } 

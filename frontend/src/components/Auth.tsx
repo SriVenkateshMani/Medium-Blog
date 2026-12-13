@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useState } from "react";
 import type { SignupInput } from "@srivenkateshmani/medium-common";
 import axios from "axios";
@@ -15,6 +15,7 @@ export default function Auth({ type }: AuthProps){
         email: "",
         password: ""
     });
+    const navigate = useNavigate()
 
     const body = type === "signup" ? postInputs :
     {   
@@ -32,6 +33,9 @@ export default function Auth({ type }: AuthProps){
 
             const jwt = response.data.jwt;
             localStorage.setItem("token", jwt);
+
+            navigate("/blogs");
+            
         }catch(e){
             console.log(e.response?.data);
         }
