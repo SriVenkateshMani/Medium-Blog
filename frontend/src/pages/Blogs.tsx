@@ -21,6 +21,10 @@ export default function Blogs(){
         )
     } 
 
+    if(blogs.length === 0){
+        return <div> Blog not found </div>;
+    }
+
     return(
         <div>
             <Appbar/>
@@ -29,6 +33,7 @@ export default function Blogs(){
                     {blogs.map(blog => (
 
                         <BlogCard 
+                        key = {blog.id}
                         id = {blog.id}
                         authorName = {blog.author.name || "Anonymous"} 
                         title = {blog.title}

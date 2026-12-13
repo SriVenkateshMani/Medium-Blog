@@ -2,7 +2,11 @@ import { Appbar } from "./Appbar";
 import type { Blog } from "../hooks";
 import { Avatar } from "./BlogCard";
 
-export default function FullBlog({ blog }: Blog){
+interface FullBlogProps {
+    blog: Blog;
+}
+
+export default function FullBlog({ blog }: FullBlogProps) {
      return(
         <div>
             <Appbar />

@@ -36,9 +36,13 @@ export default function Auth({ type }: AuthProps){
 
             navigate("/blogs");
             
-        }catch(e){
+        }catch (e) {
+        if (axios.isAxiosError(e)) {
             console.log(e.response?.data);
+        } else {
+            console.error(e);
         }
+    }
     }
 
     return(
